@@ -4,7 +4,7 @@ Application créée à partir de `batosai/adonisjs-slim-starter-kit` avec `--ski
 
 ## Installer ou rafraîchir le package local
 
-Depuis la racine du dépôt `adonis-deploy` :
+Depuis la racine du dépôt `catapultjs/adonisjs` :
 
 ```sh
 npm run build
@@ -12,20 +12,20 @@ mkdir -p example/adonisjs-app/vendor
 archive="$(npm pack --silent --pack-destination example/adonisjs-app/vendor)"
 mv "example/adonisjs-app/vendor/$archive" example/adonisjs-app/vendor/catapultjs-adonisjs.tgz
 cd example/adonisjs-app
-npm install --package-lock ./vendor/catapultjs-adonisjs.tgz
+npm install --save-dev --package-lock ./vendor/catapultjs-adonisjs.tgz
 ```
 
 Si `.env` manque, copie `.env.example` vers `.env` et génère une clé avec `node ace generate:key`. Lance `npm run dev` pour démarrer l’application en local.
 
 ## Tester le déploiement
 
-Renseigne la cible SSH et le chemin distant de l’hôte `test` dans `config/deploy.ts`. Cette configuration utilise rsync et désactive la tâche de migration du starter. Prépare le fichier `shared/.env` sous le chemin de déploiement distant avec les valeurs du serveur, puis lance :
+Renseigne la cible SSH et le chemin distant dans `config/deploy.ts`. Cette configuration utilise rsync et désactive la tâche de migration du starter. Prépare le fichier `shared/.env` sous le chemin de déploiement distant avec les valeurs du serveur, puis lance :
 
 ```sh
-node ace deploy --setup --host test
-node ace status --host test
-node ace deploy --host test
-node ace rollback --host test
+node ace deploy --setup
+node ace status
+node ace deploy
+node ace rollback
 ```
 
 Tu peux ajouter `processManager: 'pm2'` avec un `ecosystem.config.cjs` ou choisir `systemd` avec une unité déjà installée, comme indiqué dans le [README du package](../../README.md).

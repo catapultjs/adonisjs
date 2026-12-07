@@ -1,8 +1,7 @@
 {{{ exports({ to: app.configPath('deploy.ts') }) }}}
+import type { DeployConfig } from '@catapultjs/adonisjs'
 
-import { defineConfig } from '@catapultjs/adonisjs'
-
-export default defineConfig({
+export default {
   mode: 'rsync',
   hosts: [
     {
@@ -14,4 +13,4 @@ export default defineConfig({
   store: {
     shared_files: ['.env'],
   },
-})
+} satisfies DeployConfig

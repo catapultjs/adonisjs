@@ -38,6 +38,7 @@
     "@adonisjs/eslint-config": "^3.1.0",
     "@adonisjs/prettier-config": "^1.5.0",
     "@adonisjs/tsconfig": "^2.0.0",
+    "@catapultjs/adonisjs": "file:vendor/catapultjs-adonisjs.tgz",
     "@japa/assert": "^4.2.0",
     "@japa/plugin-adonisjs": "^5.2.0",
     "@japa/runner": "^5.4.0",
@@ -51,7 +52,6 @@
   },
   "dependencies": {
     "@adonisjs/core": "^7.6.0",
-    "@catapultjs/adonisjs": "file:vendor/catapultjs-adonisjs.tgz",
     "reflect-metadata": "^0.2.2"
   },
   "bundleDependencies": [

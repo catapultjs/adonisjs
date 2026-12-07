@@ -6,5 +6,6 @@ export const stubsRoot = fileURLToPath(new URL('./stubs/', import.meta.url))
 export async function configure(command: Configure) {
   const codemods = await command.createCodemods()
   await codemods.makeUsingStub(stubsRoot, 'config/deploy.stub', {})
-  await codemods.updateRcFile((rcFile) => rcFile.addCommand('@catapultjs/adonisjs/commands'))
+  await codemods.makeUsingStub(stubsRoot, 'deploy_commands.stub', {})
+  await codemods.updateRcFile((rcFile) => rcFile.addCommand('./start/deploy_commands.js'))
 }

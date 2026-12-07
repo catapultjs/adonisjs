@@ -1,7 +1,7 @@
 
-import { defineConfig } from '@catapultjs/adonisjs'
+import type { DeployConfig } from '@catapultjs/adonisjs'
 
-export default defineConfig({
+export default {
   mode: 'rsync',
   hosts: [
     {
@@ -15,4 +15,4 @@ export default defineConfig({
     rsync_excludes: ['.git', '.env', '.env.*', 'node_modules', 'build'],
     shared_files: ['.env'],
   },
-})
+} satisfies DeployConfig

@@ -11,9 +11,15 @@ updates:
     patterns: ['*']
     exclude-paths:
       - 'example/**'
+    ignore:
+      - dependency-name: '*'
+        update-types: ['version-update:semver-major']
     multi-ecosystem-group: dependencies
 
   - package-ecosystem: github-actions
     directory: /
     patterns: ['*']
+    ignore:
+      - dependency-name: '*'
+        update-types: ['version-update:semver-major']
     multi-ecosystem-group: dependencies

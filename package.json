@@ -1,7 +1,7 @@
 {
   "name": "@catapultjs/adonisjs",
-  "description": "",
-  "version": "0.0.1",
+  "description": "Deploy, roll back, and inspect AdonisJS applications with Catapult",
+  "version": "0.1.0",
   "engines": {
     "node": ">=24.0.0"
   },
@@ -14,7 +14,8 @@
   "main": "build/index.js",
   "exports": {
     ".": "./build/index.js",
-    "./types": "./build/src/types.js"
+    "./types": "./build/src/types.js",
+    "./commands": "./build/commands/main.js"
   },
   "scripts": {
     "copy:templates": "copyfiles \"stubs/**/*.stub\" build",
@@ -36,27 +37,27 @@
   "author": "",
   "license": "MIT",
   "dependencies": {
-    "@catapultjs/deploy": "^0.14.0"
+    "@catapultjs/deploy": "^0.19.0"
   },
   "devDependencies": {
-    "@adonisjs/assembler": "^8.5.1",
-    "@adonisjs/core": "^7.5.0",
+    "@adonisjs/assembler": "^8.6.2",
+    "@adonisjs/core": "^7.7.2",
     "@adonisjs/eslint-config": "^3.1.0",
     "@adonisjs/prettier-config": "^1.5.0",
     "@adonisjs/tsconfig": "^2.0.0",
     "@japa/assert": "^4.2.0",
-    "@japa/runner": "^5.3.0",
-    "@poppinss/ts-exec": "^1.4.4",
+    "@japa/runner": "^5.4.0",
+    "@poppinss/ts-exec": "^1.5.2",
     "@release-it/conventional-changelog": "^10.0.6",
-    "@types/node": "^25.9.5",
+    "@types/node": "^25.9.12",
     "c8": "^11.0.0",
     "copyfiles": "^2.4.1",
     "cross-env": "^10.1.0",
-    "eslint": "^10.10.0",
-    "prettier": "^3.9.6",
+    "eslint": "^10.16.0",
+    "prettier": "^3.10.2",
     "release-it": "^19.2.4",
     "tsdown": "^0.21.10",
-    "typescript": "^5.9.3"
+    "typescript": "^6.0.3"
   },
   "peerDependencies": {
     "@adonisjs/assembler": "^8.0.0",
@@ -74,7 +75,9 @@
   "tsdown": {
     "entry": [
       "./index.ts",
-      "./configure.ts"
+      "./configure.ts",
+      "./commands/main.ts",
+      "./src/types.ts"
     ],
     "outDir": "./build",
     "clean": true,

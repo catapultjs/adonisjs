@@ -1,122 +1,74 @@
-# AdonisJS package starter kit
+# Adonis Deploy
 
-> [!note]
-> This starter kit targets **AdonisJS v7**
+Deploy, roll back, and inspect AdonisJS 7 applications with [Catapult](https://catapultjs.com). Requires Node.js 24 or later.
 
-> A boilerplate for creating AdonisJS packages
+## Installation
 
-This repo provides you with a starting point for creating AdonisJS packages. Of course, you can create a package from scratch with your folder structure and workflow. However, using this starter kit can speed up the process, as you have fewer decisions to make.
-
-## Setup
-
-- Clone the repo on your computer, or use `giget` to download this repo without the Git history.
-  ```sh
-  npx giget@latest gh:adonisjs/pkg-starter-kit
-  ```
-- Install dependencies.
-- Update the `package.json` file and define the `name`, `description`, `keywords`, and `author` properties.
-- The repo is configured with an MIT license. Feel free to change that if you are not publishing under the MIT license.
-
-## Folder structure
-
-The starter kit mimics the folder structure of the official packages. Feel free to rename files and folders as per your requirements.
-
-```
-├── providers
-├── src
-├── bin
-├── stubs
-├── configure.ts
-├── index.ts
-├── LICENSE.md
-├── package.json
-├── README.md
-├── tsconfig.json
-├── tsnode.esm.js
+```sh
+npm install @catapultjs/adonisjs
+node ace configure @catapultjs/adonisjs
 ```
 
-- The `configure.ts` file exports the `configure` hook to configure the package using the `node ace configure` command.
-- The `index.ts` file is the main entry point of the package.
-- The `tsnode.esm.js` file runs TypeScript code using TS-Node + SWC. Please read the code comment in this file to learn more.
-- The `bin` directory contains the entry point file to run Japa tests.
-- Learn more about [the `providers` directory](./providers/README.md).
-- Learn more about [the `src` directory](./src/README.md).
-- Learn more about [the `stubs` directory](./stubs/README.md).
+The configure hook creates `config/deploy.ts` and registers the Ace commands in `adonisrc.ts`. Edit the example host before running a deployment.
 
-### File system naming convention
+## Configuration
 
-We use `snake_case` naming conventions for the file system. The rule is enforced using ESLint. However, turn off the rule and use your preferred naming conventions.
+Choose one mode per project and define one or more named hosts.
 
-## Peer dependencies
+For supported build settings, shared files and directories, and migration tasks, see the [Catapult AdonisJS recipe guide](https://catapultjs.com/guide/recipes/adonisjs).
 
-The starter kit has a peer dependency on `@adonisjs/core@6`. Since you are creating a package for AdonisJS, you must make it against a specific version of the framework core.
+```ts
+import { defineConfig } from '@catapultjs/adonisjs'
 
-If your package needs Lucid to be functional, you may install `@adonisjs/lucid` as a development dependency and add it to the list of `peerDependencies`.
-
-As a rule of thumb, packages installed in the user application should be part of the `peerDependencies` of your package and not the main dependency.
-
-For example, if you install `@adonisjs/core` as a main dependency, then essentially, you are importing a separate copy of `@adonisjs/core` and not sharing the one from the user application. Here is a great article explaining [peer dependencies](https://blog.bitsrc.io/understanding-peer-dependencies-in-javascript-dbdb4ab5a7be).
-
-## Published files
-
-Instead of publishing your repo's source code to npm, you must cherry-pick files and folders to publish only the required files.
-
-The cherry-picking uses the `files` property inside the `package.json` file. By default, we publish the following files and folders.
-
-```json
-{
-  "files": ["build/src", "build/providers", "build/stubs", "build/index.d.ts", "build/index.js", "build/configure.d.ts", "build/configure.js"]
-}
+export default defineConfig({
+  mode: 'rsync',
+  keepReleases: 5,
+  hosts: [
+    { name: 'web-1', ssh: 'deploy@web-1.example.com', deployPath: '/srv/my-app' },
+    { name: 'web-2', ssh: 'deploy@web-2.example.com', deployPath: '/srv/my-app' },
+  ],
+  store: {
+    shared_files: ['.env'],
+  },
+})
 ```
 
-If you create additional folders or files, mention them inside the `files` array.
+| Mode | Deployment |
+| --- | --- |
+| `rsync` | Syncs the local source and runs the AdonisJS build on each host. Requires rsync locally and remotely. The default excludes `.git`, `.env`, `.env.*`, and `node_modules`. A custom `rsync_excludes` replaces that list. |
+| `git` | Fetches the repository and builds on each host. Set `branch` as a string on each host and optionally set the top-level `repository` to override the local Git origin. |
+| `upload` | Builds the AdonisJS app and installs its production dependencies in a build container by default, then transfers the prepared release over SSH. |
+| `compose` | Uses the project's Compose manifest and container image. Configure Catapult's Compose options in `store`, such as `container_image`, `compose_files`, and `compose_migrate`. |
 
-## Exports
+For `rsync` and `git`, use a supported Node.js version on the remote hosts. The AdonisJS recipe runs database migrations by default. For an app without Lucid, or when migrations run separately, set `remove: ['ace:migration:run']` in the deployment config. With Compose, configure a migration job with `compose_migrate` if needed.
 
-[Node.js Subpath exports](https://nodejs.org/api/packages.html#subpath-exports) allows you to define the exports of your package regardless of the folder structure. This starter kit defines the following exports.
+With `mode: 'upload'`, Catapult defaults to `build.location: 'container'` and builds for the target in a Docker or Podman container. Set `store.build: { location: 'local' }` to build directly on the deploy machine. Its OS and architecture must be compatible with the target when the app has native dependencies. The release runs on the target host with its own Node.js installation. In both cases the compiled server entry point is `current/bin/server.js`.
 
-```json
-{
-  "exports": {
-    ".": "./build/index.js",
-    "./types": "./build/src/types.js"
-  }
-}
+## Process management
+
+Set `processManager: 'pm2'` or `processManager: 'systemd'` alongside `mode` with `git`, `rsync`, or `upload`. Both restart or reload the application after publication and after a rollback. Use one process manager for the configured hosts. Compose manages its services through its own stack.
+
+- **PM2** must be installed for the SSH user on every target. Include an `ecosystem.config.cjs` at the release root. Set the application's working directory and entry point through the deployment's `current/` path, for example `/srv/my-app/current/build/bin/server.js`. Catapult reloads the configured processes and saves the process list.
+- **systemd** requires the unit files to be installed on the targets before deployment. Set `store.systemd_service` for one unit or `store.systemd_services` for several, for example `['my-app.service', 'my-worker.service']`. Point the units at the app through `current/`. The SSH user needs permission to restart the units. Catapult uses `sudo` unless `store.systemd_use_sudo` is set to `false`.
+
+`node ace status` includes the PM2 version or each configured systemd unit's state when available.
+
+## Commands
+
+```sh
+node ace deploy --setup --host web-1 --host web-2
+node ace deploy
+node ace status
+node ace rollback --host web-1
+node ace rollback --host web-1 --release <release>
 ```
 
-- The dot `.` export is the main export.
-- The `./types` exports all the types defined inside the `./build/src/types.js` file (the compiled output).
+- **Deploy** runs the selected mode's deployment pipeline. Use `--setup` the first time you deploy to a host or path. It initializes the remote directories before deployment. If the application needs a shared `.env`, place it in `<deployPath>/shared/.env` before deploying.
+- **Status** reports the active release, initialization, available runtime versions, revision, health and lock information, and service status. If an SSH check fails, Ace still displays the other hosts and exits with an error.
+- **Rollback** restores the previous release by default. Use `--release` to select an available release. Database migrations must be managed separately.
 
-Feel free to change the exports as per your requirements.
+Each command targets all configured hosts by default. Repeat `--host` to select specific hosts. Catapult processes hosts sequentially. If deployment fails on one host, earlier hosts may already be running the new release.
 
-## Testing
+## Example app
 
-We configure the [Japa test runner](https://japa.dev/) with this starter kit. Japa is used in AdonisJS applications as well. Just run one of the following commands to execute tests.
-
-- `npm run test`: This command will first lint the code using ESlint and then run tests and report the test coverage using [c8](https://github.com/bcoe/c8).
-- `npm run quick:test`: Runs only the tests without linting or coverage reporting.
-
-The starter kit also has a Github workflow file to run tests using Github Actions. The tests are executed against `Node.js 20.x` and `Node.js 21.x` versions on both Linux and Windows. Feel free to edit the workflow file in the `.github/workflows` directory.
-
-## TypeScript workflow
-
-- The starter kit uses [tsc](https://www.typescriptlang.org/docs/handbook/compiler-options.html) for compiling the TypeScript to JavaScript when publishing the package.
-- [TS-Node](https://typestrong.org/ts-node/) and [SWC](https://swc.rs/) are used to run tests without compiling the source code.
-- The `tsconfig.json` file is extended from [`@adonisjs/tsconfig`](https://github.com/adonisjs/tooling-config/tree/main/packages/typescript-config) and uses the `NodeNext` module system. Meaning the packages are written using ES modules.
-- You can perform type checking without compiling the source code using the `npm run type check` script.
-
-Feel free to explore the `tsconfig.json` file for all the configured options.
-
-## ESLint and Prettier setup
-
-The starter kit configures ESLint and Prettier
-using our [shared config](https://github.com/adonisjs/tooling-config/tree/main/packages).
-ESLint configuration is stored within the `eslint.config.js` file.
-Prettier configuration is stored within the `package.json` file.
-Feel free to change the configuration, use custom plugins, or remove both tools altogether.
-
-## Using Stale bot
-
-The [Stale bot](https://github.com/apps/stale) is a Github application that automatically marks issues and PRs as stale and closes after a specific duration of inactivity.
-
-Feel free to delete the `.github/stale.yml` and `.github/lock.yml` files if you decide not to use the Stale bot.
+The [example app](./example/adonisjs-app/README.md) uses the slim starter and installs a local archive of this package for deployment testing.

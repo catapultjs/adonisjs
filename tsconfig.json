@@ -1,5 +1,6 @@
 {
   "extends": "@adonisjs/tsconfig/tsconfig.package.json",
+  "exclude": ["example", "build", "node_modules"],
   "compilerOptions": {
     "rootDir": "./",
     "outDir": "./build"

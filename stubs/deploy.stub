@@ -13,9 +13,7 @@ function resolveDeploymentCommands() {
 }
 
 const commandsUrl = resolveDeploymentCommands()
-const commands: DeploymentCommands | undefined = commandsUrl
-  ? await import(commandsUrl)
-  : undefined
+const commands: DeploymentCommands | undefined = commandsUrl ? await import(commandsUrl) : undefined
 
 export async function getMetaData() {
   return commands?.getMetaData() ?? []
@@ -28,9 +26,9 @@ export async function getCommand(metadata: Parameters<DeploymentCommands['getCom
 // Uncomment this example to run a task after Catapult switches the current release.
 // import type { RegisterTasks } from '@catapultjs/adonisjs'
 //
-// export const registerTasks: RegisterTasks = ({ task, run, after }) => {
-//   task('app:show-release', () => {
-//     run('readlink "{{current_path}}"')
+// export const registerTasks: RegisterTasks = ({ task, after }) => {
+//   task('app:show-release', ({ release, logger }) => {
+//     logger.log(release)
 //   })
 //   after('deploy:publish', 'app:show-release')
 // }

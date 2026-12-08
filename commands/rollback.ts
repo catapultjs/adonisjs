@@ -9,8 +9,42 @@ export default class Rollback extends DeployCommand {
   @flags.string({ description: 'Release to restore. Defaults to the previous release' })
   declare release?: string
 
+  @flags.boolean({ alias: 'i', description: 'Interactively select the target release' })
+  declare interactive: boolean
+
   async run() {
+    if (this.interactive && this.release !== undefined) {
+      throw new Error('Use either --interactive or --release')
+    }
+
     const catapult = await this.catapult(this.host)
-    await catapult.rollback({ hosts: this.host, release: this.release })
+    if (!this.interactive) {
+      await catapult.rollback({ hosts: this.host, release: this.release })
+      return
+    }
+
+    const hosts = await catapult.listReleases({ hosts: this.host })
+    for (const { name, current, releases } of hosts) {
+      if (!releases.some((release) => release !== current)) {
+        throw new Error(`[${name}] No alternative release available`)
+      }
+    }
+
+    const targets = []
+    for (const { name, current, releases } of hosts) {
+      const release = await this.prompt.choice(
+        `[${name}] Select a release to roll back to`,
+        releases.map((id) => ({
+          name: id,
+          message: id === current ? `${id} (current)` : id,
+          disabled: id === current,
+        }))
+      )
+      targets.push({ hosts: [name], release })
+    }
+
+    for (const target of targets) {
+      await catapult.rollback(target)
+    }
   }
 }

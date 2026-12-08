@@ -127,17 +127,20 @@ node ace deploy:task ace:list:routes --host web-1
 node ace deploy:list:releases --host web-1
 node ace deploy:ssh --host web-1
 node ace deploy:rollback --host web-1
+node ace deploy:rollback -i --host web-1
 node ace deploy:rollback --host web-1 --release <release>
 ```
 
 - **Deploy** runs the selected mode's deployment pipeline. Use `--setup` the first time you deploy to a host or path.
 - **Status** reports the active release, initialization, available runtime versions, revision, health and lock information, and service status. If an SSH check fails, Ace still displays the other hosts and exits with an error.
-- **Rollback** restores the previous release by default. Use `--release` to select an available release. Database migrations must be managed separately.
+- **Rollback** restores the previous release by default. Use `--interactive` (`-i`) to select a release per host, or `--release` to specify one directly. The interactive list marks the current release and disables it. Database migrations must be managed separately.
 
 - **Setup** initializes the selected deployment directories. Use `node ace deploy:setup --host web-1` to prepare a host and populate its shared environment before deployment.
 - **Pipeline and tasks** inspect the configured pipeline or list registered tasks with descriptions. `deploy:task <name>` runs a task against the active release on the selected hosts.
 - **Releases** lists available releases per host and marks the active one.
 - **SSH** opens an interactive shell inside one host's deployment directory. Pass `--host` to select it directly. With several hosts and no flag, Ace prompts for a choice.
+
+Pass `--json` to `deploy:pipeline`, `deploy:list:tasks`, or `deploy:list:releases` for scriptable output.
 
 Commands that operate on multiple hosts target all configured hosts by default. Repeat `--host` to select specific hosts. Catapult processes hosts sequentially. If deployment fails on one host, earlier hosts may already be running the new release.
 

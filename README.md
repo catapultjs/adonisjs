@@ -12,6 +12,7 @@
 
 <p align="center">
   <a href="https://www.npmjs.com/package/@catapultjs/adonisjs"><img src="https://img.shields.io/npm/v/@catapultjs/adonisjs" alt="npm version"></a>
+  <a href="https://nodejs.org"><img src="https://img.shields.io/node/v/@catapultjs/deploy" alt="node version"></a>
   <a href="https://github.com/catapultjs/adonisjs/actions/workflows/checks.yml"><img src="https://github.com/catapultjs/adonisjs/actions/workflows/checks.yml/badge.svg" alt="GitHub Actions checks"></a>
 </p>
 

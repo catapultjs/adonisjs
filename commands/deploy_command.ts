@@ -15,8 +15,8 @@ export abstract class DeploymentCommand extends BaseCommand {
     return config
   }
 
-  protected async catapult(hosts?: string[]) {
-    const config = this.deployConfig()
+  protected async catapult(hosts?: string[], options?: Pick<DeployConfig, 'verbose'>) {
+    const config = { ...this.deployConfig(), ...options }
     const startFile = this.app.startPath('deploy.js')
     let registerTasks: RegisterTasks | undefined
     if (existsSync(startFile) || existsSync(this.app.startPath('deploy.ts'))) {

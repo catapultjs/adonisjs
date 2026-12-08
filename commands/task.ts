@@ -1,4 +1,5 @@
 import { args } from '@adonisjs/core/ace'
+import { Verbose } from '@catapultjs/deploy/enums'
 import { DeployCommand } from './deploy_command.ts'
 
 export default class Task extends DeployCommand {
@@ -10,7 +11,7 @@ export default class Task extends DeployCommand {
   declare taskName: string
 
   async run() {
-    const catapult = await this.catapult(this.host)
+    const catapult = await this.catapult(this.host, { verbose: Verbose.DEBUG })
     for (const { host, output } of await catapult.task(this.taskName, { hosts: this.host })) {
       this.logger.success(`${host} - ${this.taskName}`)
       if (output) this.logger.log(output)

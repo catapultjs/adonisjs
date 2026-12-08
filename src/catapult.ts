@@ -1,5 +1,7 @@
-import { after, Catapult, isHostSetup, onStatus, remove, set } from '@catapultjs/deploy'
-import type { DeployConfig, DeployMode, ProcessManager } from './types.ts'
+import * as catapultApi from '@catapultjs/deploy'
+import type { DeployConfig, DeployMode, ProcessManager, RegisterTasks } from './types.ts'
+
+const { after, Catapult, isHostSetup, onStatus, remove, set } = catapultApi
 
 const modes = {
   rsync: {
@@ -47,7 +49,11 @@ const processManagers = {
   },
 } satisfies Record<ProcessManager, () => Promise<void>>
 
-export async function createCatapult(config: DeployConfig, hosts?: string[]) {
+export async function createCatapult(
+  config: DeployConfig,
+  hosts?: string[],
+  registerTasks?: RegisterTasks
+) {
   const { mode, processManager, store, remove: omittedTasks, ...options } = config
   if (!Object.hasOwn(modes, mode)) {
     throw new Error(`Unknown deployment mode: ${mode}`)
@@ -95,9 +101,11 @@ export async function createCatapult(config: DeployConfig, hosts?: string[]) {
   for (const [key, value] of Object.entries(settings)) {
     set(key, value)
   }
-  for (const task of omittedTasks ?? []) {
-    remove(task)
+  for (const omittedTask of omittedTasks ?? []) {
+    remove(omittedTask)
   }
+
+  await registerTasks?.(catapultApi)
 
   onStatus(async (context, host) => ({ initialized: await isHostSetup(context, host) }))
 

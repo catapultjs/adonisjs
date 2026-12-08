@@ -1,5 +1,9 @@
 import type { Config, TaskName } from '@catapultjs/deploy'
 
+export type DeployTasks = typeof import('@catapultjs/deploy')
+
+export type RegisterTasks = (api: DeployTasks) => void | Promise<void>
+
 export type ProcessManager = 'pm2' | 'systemd'
 
 type NativeStore<Location extends 'remote' | 'local' | 'container' = 'remote'> = {

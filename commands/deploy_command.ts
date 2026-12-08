@@ -1,18 +1,34 @@
+import { existsSync } from 'node:fs'
+import { pathToFileURL } from 'node:url'
 import { BaseCommand, flags } from '@adonisjs/core/ace'
 import { createCatapult } from '../src/catapult.ts'
-import type { DeployConfig } from '../src/types.ts'
+import type { DeployConfig, RegisterTasks } from '../src/types.ts'
 
-export abstract class DeployCommand extends BaseCommand {
+export abstract class DeploymentCommand extends BaseCommand {
   static options = { startApp: true }
 
-  @flags.array({ description: 'Select hosts by name. Defaults to all configured hosts' })
-  declare host?: string[]
-
-  protected async catapult() {
+  protected deployConfig() {
     const config = this.app.config.get<DeployConfig>('deploy')
     if (!config) {
       throw new Error('Missing config/deploy.ts. Run node ace configure @catapultjs/adonisjs')
     }
-    return createCatapult(config, this.host)
+    return config
   }
+
+  protected async catapult(hosts?: string[]) {
+    const config = this.deployConfig()
+    const startFile = this.app.startPath('deploy.js')
+    let registerTasks: RegisterTasks | undefined
+    if (existsSync(startFile) || existsSync(this.app.startPath('deploy.ts'))) {
+      const deploy = await import(pathToFileURL(startFile).href)
+      registerTasks = deploy.registerTasks
+    }
+
+    return createCatapult(config, hosts, registerTasks)
+  }
+}
+
+export abstract class DeployCommand extends DeploymentCommand {
+  @flags.array({ description: 'Select hosts by name. Defaults to all configured hosts' })
+  declare host?: string[]
 }

@@ -1,11 +1,12 @@
 import { DeployCommand } from './deploy_command.ts'
 
 export default class Status extends DeployCommand {
-  static commandName = 'status'
+  static commandName = 'deploy:status'
+  static aliases = ['status']
   static description = 'Show deployment status for the selected hosts'
 
   async run() {
-    const catapult = await this.catapult()
+    const catapult = await this.catapult(this.host)
     const statuses = await catapult.status({ hosts: this.host })
 
     for (const status of statuses) {

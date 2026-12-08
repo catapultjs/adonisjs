@@ -22,10 +22,10 @@ Si `.env` manque, copie `.env.example` vers `.env` et génère une clé avec `no
 Renseigne la cible SSH et le chemin distant dans `config/deploy.ts`. Cette configuration utilise rsync et désactive la tâche de migration du starter. Prépare le fichier `shared/.env` sous le chemin de déploiement distant avec les valeurs du serveur, puis lance :
 
 ```sh
-node ace deploy --setup
-node ace status
-node ace deploy
-node ace rollback
+node ace deploy:run --setup
+node ace deploy:status
+node ace deploy:run
+node ace deploy:rollback
 ```
 
 Tu peux ajouter `processManager: 'pm2'` avec un `ecosystem.config.cjs` ou choisir `systemd` avec une unité déjà installée, comme indiqué dans le [README du package](../../README.md).

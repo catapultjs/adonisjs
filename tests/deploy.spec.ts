@@ -4,19 +4,23 @@ import { test } from '@japa/runner'
 import { getMetaData } from '../commands/main.ts'
 
 test.group('Deployment commands', () => {
-  test('registers deploy, rollback and status with a shared host flag', async ({ assert }) => {
+  test('registers the deployment command group and aliases', async ({ assert }) => {
     const commands = await getMetaData()
 
     assert.deepEqual(
-      commands.map(({ commandName }) => commandName),
-      ['deploy', 'rollback', 'status']
+      Object.fromEntries(commands.map(({ commandName, aliases }) => [commandName, aliases])),
+      {
+        'deploy:run': ['deploy'],
+        'deploy:rollback': ['rollback'],
+        'deploy:status': ['status'],
+        'deploy:pipeline': [],
+        'deploy:list:tasks': ['list:tasks'],
+        'deploy:task': ['task'],
+        'deploy:list:releases': [],
+        'deploy:setup': [],
+        'deploy:ssh': ['ssh'],
+      }
     )
-    for (const command of commands) {
-      assert.include(
-        command.flags.map(({ name }) => name),
-        'host'
-      )
-    }
   })
 })
 
@@ -101,4 +105,14 @@ test.group('Process managers', () => {
       assert.deepEqual(pipeline.slice(publish + 1, publish + 1 + tasks.length), tasks)
       assert.isAbove(pipeline.indexOf('deploy:healthcheck'), publish + tasks.length)
     })
+})
+
+test('registers custom tasks after the deployment recipe', async ({ assert }) => {
+  const worker = new Worker(new URL('./fixtures/pipeline.ts', import.meta.url), {
+    execArgv: ['--import=@poppinss/ts-exec'],
+    workerData: { mode: 'rsync', customTask: true },
+  })
+  const [{ pipeline }] = await once(worker, 'message')
+
+  assert.equal(pipeline[pipeline.indexOf('deploy:publish') + 1], 'app:test-task')
 })

@@ -2,14 +2,15 @@ import { flags } from '@adonisjs/core/ace'
 import { DeployCommand } from './deploy_command.ts'
 
 export default class Deploy extends DeployCommand {
-  static commandName = 'deploy'
+  static commandName = 'deploy:run'
+  static aliases = ['deploy']
   static description = 'Deploy the application to the selected hosts'
 
   @flags.boolean({ description: 'Initialize the selected hosts before deploying' })
   declare setup: boolean
 
   async run() {
-    const catapult = await this.catapult()
+    const catapult = await this.catapult(this.host)
     const options = { hosts: this.host }
 
     if (this.setup) {

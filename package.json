@@ -1,7 +1,7 @@
 {
   "name": "@catapultjs/adonisjs",
   "description": "Deploy, roll back, and inspect AdonisJS applications with CatapultJS",
-  "version": "0.4.1",
+  "version": "0.5.0",
   "engines": {
     "node": ">=24.0.0"
   },

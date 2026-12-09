@@ -1,8 +1,8 @@
-
 import type { DeployConfig } from '@catapultjs/adonisjs'
 
 export default {
-  mode: 'rsync',
+  // mode: 'rsync',
+  mode: 'compose',
   hosts: [
     {
       name: 'adonis-deploy',
@@ -10,9 +10,10 @@ export default {
       deployPath: '/home/deploy/adonis-deploy',
     },
   ],
-  remove: ['ace:migration:run'],
+  // remove: ['ace:migration:run'],
   store: {
-    rsync_excludes: ['.git', '.env', '.env.*', 'node_modules', 'build'],
+    // rsync_excludes: ['.git', '.env', '.env.*', 'node_modules', 'build'],
+    compose_files: ['compose.yml'],
     shared_files: ['.env'],
   },
 } satisfies DeployConfig

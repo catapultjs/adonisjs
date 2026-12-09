@@ -8,6 +8,7 @@
   "type": "module",
   "files": [
     "build",
+    "skills",
     "!build/bin",
     "!build/tests"
   ],
@@ -15,7 +16,15 @@
   "exports": {
     ".": "./build/index.js",
     "./types": "./build/src/types.js",
-    "./commands": "./build/commands/main.js"
+    "./commands": "./build/commands/main.js",
+    "./recipes/caddy": {
+      "types": "./build/recipes/caddy.d.ts",
+      "import": "./build/recipes/caddy.js"
+    },
+    "./recipes/redis": {
+      "types": "./build/recipes/redis.d.ts",
+      "import": "./build/recipes/redis.js"
+    }
   },
   "scripts": {
     "copy:templates": "copyfiles \"stubs/**/*.stub\" build",
@@ -50,7 +59,7 @@
     "url": "git+https://github.com/catapultjs/adonisjs.git"
   },
   "dependencies": {
-    "@catapultjs/deploy": "^0.19.0"
+    "@catapultjs/deploy": "^0.19.1"
   },
   "devDependencies": {
     "@adonisjs/assembler": "^8.6.2",
@@ -90,7 +99,9 @@
       "./index.ts",
       "./configure.ts",
       "./commands/main.ts",
-      "./src/types.ts"
+      "./src/types.ts",
+      "./recipes/caddy.ts",
+      "./recipes/redis.ts"
     ],
     "outDir": "./build",
     "clean": true,

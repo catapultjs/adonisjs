@@ -10,7 +10,8 @@ test.group('Deployment commands', () => {
     assert.deepEqual(
       Object.fromEntries(commands.map(({ commandName, aliases }) => [commandName, aliases])),
       {
-        'deploy:run': ['deploy'],
+        'deploy:deploy': ['deploy'],
+        'deploy:run': [],
         'deploy:rollback': ['rollback'],
         'deploy:status': ['status'],
         'deploy:pipeline': [],

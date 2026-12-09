@@ -15,6 +15,37 @@ export abstract class DeploymentCommand extends BaseCommand {
     return config
   }
 
+  protected async selectHosts(requestedHosts?: string[]) {
+    const { hosts } = this.deployConfig()
+    if (!hosts.length) throw new Error('Configure at least one host in config/deploy.ts')
+
+    if (requestedHosts?.length) {
+      if (new Set(requestedHosts).size !== requestedHosts.length) {
+        throw new Error('Specify each deployment host only once')
+      }
+      for (const name of requestedHosts) {
+        if (!hosts.some((host) => host.name === name)) {
+          throw new Error(`Unknown deployment host: ${name}`)
+        }
+      }
+      return hosts.filter(({ name }) => requestedHosts.includes(name))
+    }
+
+    if (hosts.length === 1) return hosts
+
+    const selected = await this.prompt.multiple(
+      'Select hosts',
+      hosts.map(({ name }) => ({ name, message: name }))
+    )
+    if (!selected?.length) {
+      this.logger.error('No host selected')
+      this.exitCode = 1
+      return
+    }
+
+    return hosts.filter(({ name }) => selected.includes(name))
+  }
+
   protected async catapult(hosts?: string[], options?: Pick<DeployConfig, 'verbose'>) {
     const config = { ...this.deployConfig(), ...options }
     const startFile = this.app.startPath('deploy.js')

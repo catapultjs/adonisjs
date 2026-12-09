@@ -8,6 +8,7 @@ import Task from './task.ts'
 import ListReleases from './list_releases.ts'
 import Setup from './setup.ts'
 import Ssh from './ssh.ts'
+import Run from './run.ts'
 
 const loader = new ListLoader([
   Deploy,
@@ -19,6 +20,7 @@ const loader = new ListLoader([
   ListReleases,
   Setup,
   Ssh,
+  Run,
 ])
 
 export const getMetaData = loader.getMetaData.bind(loader)

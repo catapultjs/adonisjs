@@ -34,7 +34,15 @@ It generates `config/deploy.ts` and `start/deploy.ts`. The loader makes the `dep
 1. Install the updated package with `npm install --save-dev @catapultjs/adonisjs` and run `node ace configure @catapultjs/adonisjs` to generate the loader. The configure hook keeps your existing deployment config.
 2. In `adonisrc.ts`, remove the previous deployment loader (`@catapultjs/adonisjs/commands` or `./start/deploy_commands.js`) and keep `() => import('./start/deploy.js')` alongside your other command loaders.
 3. In `config/deploy.ts`, keep your hosts and settings. Replace the `defineConfig` runtime import and call with `import type { DeployConfig }` and `export default { … } satisfies DeployConfig`, as shown below. The type-only import lets Adonis load the compiled config after development dependencies are omitted.
-4. Run `node ace list` from your checkout and check that `deploy:run`, `deploy:rollback`, and `deploy:status` are listed.
+4. Run `node ace list` from your checkout and check that `deploy:deploy`, `deploy:rollback`, and `deploy:status` are listed.
+
+## Agent skill
+
+Install the [`catapultjs-adonisjs` agent skill](skills/catapultjs-adonisjs/SKILL.md) for guidance on configuring deployments and using the Ace commands.
+
+```sh
+npx skills add catapultjs/adonisjs
+```
 
 ## Configuration
 
@@ -71,7 +79,7 @@ With `mode: 'upload'`, Catapult defaults to `build.location: 'container'` and bu
 
 ### Shared files and directories
 
-Add `.env` to `store.shared_files` and place the production file in `<deployPath>/shared/.env`. Catapult links it into each release. For persistent directories such as uploads, add the directory to `store.shared_dirs` and provision it under `<deployPath>/shared/`. Listing it in `store.writable_dirs` lets `deploy:run --setup` create it. Custom arrays replace the recipe defaults, so include any default paths you still need.
+Add `.env` to `store.shared_files` and place the production file in `<deployPath>/shared/.env`. Catapult links it into each release. For persistent directories such as uploads, add the directory to `store.shared_dirs` and provision it under `<deployPath>/shared/`. Listing it in `store.writable_dirs` lets `deploy:deploy --setup` create it. Custom arrays replace the recipe defaults, so include any default paths you still need.
 
 For example, the AdonisJS recipe uses `storage`, `logs`, and `tmp`. To share `uploads` as well:
 
@@ -91,6 +99,18 @@ Set `processManager: 'pm2'` or `processManager: 'systemd'` alongside `mode` with
 - **systemd** requires the unit files to be installed on the targets before deployment. Set `store.systemd_service` for one unit or `store.systemd_services` for several, for example `['my-app.service', 'my-worker.service']`. Point the units at the app through `current/`. The SSH user needs permission to restart the units. Catapult uses `sudo` unless `store.systemd_use_sudo` is set to `false`.
 
 `node ace deploy:status` includes the PM2 version or each configured systemd unit's state when available.
+
+## Additional recipes
+
+The package exposes `@catapultjs/adonisjs/recipes/caddy` and `@catapultjs/adonisjs/recipes/redis` as optional recipes. Delivery and process management recipes are selected by `mode` and `processManager`. Load optional recipes in `registerTasks` in `start/deploy.ts` so they register after the selected deployment mode:
+
+```ts
+import type { RegisterTasks } from '@catapultjs/adonisjs'
+
+export const registerTasks: RegisterTasks = async () => {
+  await import('@catapultjs/adonisjs/recipes/caddy')
+}
+```
 
 ## Custom deployment tasks
 
@@ -115,34 +135,36 @@ With `upload`, use `{{current_path}}` as the working directory. To place a task 
 
 The commands are grouped under `deploy` in Ace. The short aliases are `deploy`, `rollback`, `status`, `list:tasks`, `task`, and `ssh`.
 
-Before a first deployment, verify SSH access and ensure the SSH user can write to `deployPath`. If the app uses a shared `.env`, populate it before running `deploy:run --setup`. The command initializes the selected paths and immediately starts deployment.
+Before a first deployment, verify SSH access and ensure the SSH user can write to `deployPath`. If the app uses a shared `.env`, populate it before running `deploy:deploy --setup`. The command initializes the selected paths and immediately starts deployment.
 
 ```sh
-node ace deploy:run --setup --host web-1 --host web-2
-node ace deploy:run
+node ace deploy:deploy --setup --host web-1 --host web-2
+node ace deploy:deploy
 node ace deploy:status
 node ace deploy:pipeline
 node ace deploy:list:tasks
 node ace deploy:task ace:list:routes --host web-1
 node ace deploy:list:releases --host web-1
 node ace deploy:ssh --host web-1
+node ace deploy:run --host web-1 'uptime'
 node ace deploy:rollback --host web-1
 node ace deploy:rollback -i --host web-1
 node ace deploy:rollback --host web-1 --release <release>
 ```
 
 - **Deploy** runs the selected mode's deployment pipeline. Use `--setup` the first time you deploy to a host or path.
-- **Status** reports the active release, initialization, available runtime versions, revision, health and lock information, and service status. If an SSH check fails, Ace still displays the other hosts and exits with an error.
+- **Status** reports the active release, initialization, available runtime versions, revision, health and lock information, and service status. With multiple configured hosts, Ace prompts for a selection unless you pass `--host`. If an SSH check fails, Ace still displays the other selected hosts and exits with an error.
 - **Rollback** restores the previous release by default. Use `--interactive` (`-i`) to select a release per host, or `--release` to specify one directly. The interactive list marks the current release and disables it. Database migrations must be managed separately.
 
 - **Setup** initializes the selected deployment directories. Use `node ace deploy:setup --host web-1` to prepare a host and populate its shared environment before deployment.
 - **Pipeline and tasks** inspect the configured pipeline or list registered tasks with descriptions. `deploy:task <name>` runs a task against the active release on the selected hosts.
 - **Releases** lists available releases per host and marks the active one.
 - **SSH** opens an interactive shell inside one host's deployment directory. Pass `--host` to select it directly. With several hosts and no flag, Ace prompts for a choice.
+- **Run** executes a shell command over SSH in the remote session's default directory. With several hosts and no `--host` flags, Ace prompts for a selection. The command streams output and stops at the first SSH or remote command failure.
 
 Pass `--json` to `deploy:pipeline`, `deploy:list:tasks`, or `deploy:list:releases` for scriptable output.
 
-Commands that operate on multiple hosts target all configured hosts by default. Repeat `--host` to select specific hosts. Catapult processes hosts sequentially. If deployment fails on one host, earlier hosts may already be running the new release.
+Multi-host deployment commands other than status and remote run target all configured hosts by default. Repeat `--host` to select specific hosts. Catapult processes hosts sequentially. If deployment fails on one host, earlier hosts may already be running the new release.
 
 ## Example app
 

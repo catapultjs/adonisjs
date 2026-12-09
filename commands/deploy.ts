@@ -2,7 +2,7 @@ import { flags } from '@adonisjs/core/ace'
 import { DeployCommand } from './deploy_command.ts'
 
 export default class Deploy extends DeployCommand {
-  static commandName = 'deploy:run'
+  static commandName = 'deploy:deploy'
   static aliases = ['deploy']
   static description = 'Deploy the application to the selected hosts'
 

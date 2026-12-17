@@ -60,6 +60,11 @@ export abstract class DeploymentCommand extends BaseCommand {
 }
 
 export abstract class DeployCommand extends DeploymentCommand {
-  @flags.array({ description: 'Select hosts by name. Defaults to all configured hosts' })
+  @flags.array({ description: 'Select hosts by name. Prompts when multiple hosts are configured' })
   declare host?: string[]
+
+  protected async selectHostNames() {
+    const hosts = await this.selectHosts(this.host)
+    return hosts?.map(({ name }) => name)
+  }
 }

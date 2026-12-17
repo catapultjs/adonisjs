@@ -1,19 +1,13 @@
-import { flags } from '@adonisjs/core/ace'
-import { DeploymentCommand } from './deploy_command.ts'
+import { DeployCommand } from './deploy_command.ts'
 
-export default class Status extends DeploymentCommand {
+export default class Status extends DeployCommand {
   static commandName = 'deploy:status'
   static aliases = ['status']
   static description = 'Show deployment status for the selected hosts'
 
-  @flags.array({ description: 'Select hosts by name. Prompts when multiple hosts are configured' })
-  declare host?: string[]
-
   async run() {
-    const selected = await this.selectHosts(this.host)
-    if (!selected) return
-
-    const hosts = selected.map(({ name }) => name)
+    const hosts = await this.selectHostNames()
+    if (!hosts) return
     const catapult = await this.catapult(hosts)
     const statuses = await catapult.status({ hosts })
 

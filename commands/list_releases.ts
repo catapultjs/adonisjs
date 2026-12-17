@@ -9,8 +9,11 @@ export default class ListReleases extends DeployCommand {
   declare json: boolean
 
   async run() {
-    const catapult = await this.catapult(this.host)
-    const hosts = await catapult.listReleases({ hosts: this.host })
+    const selected = this.json ? this.host : await this.selectHostNames()
+    if (!this.json && !selected) return
+
+    const catapult = await this.catapult(selected)
+    const hosts = await catapult.listReleases({ hosts: selected })
     if (this.json) {
       this.logger.log(JSON.stringify({ hosts }, null, 2))
       return

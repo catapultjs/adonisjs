@@ -10,8 +10,11 @@ export default class Deploy extends DeployCommand {
   declare setup: boolean
 
   async run() {
-    const catapult = await this.catapult(this.host)
-    const options = { hosts: this.host }
+    const hosts = await this.selectHostNames()
+    if (!hosts) return
+
+    const catapult = await this.catapult(hosts)
+    const options = { hosts }
 
     if (this.setup) {
       await catapult.setup(options)

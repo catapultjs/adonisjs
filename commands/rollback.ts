@@ -17,13 +17,16 @@ export default class Rollback extends DeployCommand {
       throw new Error('Use either --interactive or --release')
     }
 
-    const catapult = await this.catapult(this.host)
+    const selectedHosts = await this.selectHostNames()
+    if (!selectedHosts) return
+
+    const catapult = await this.catapult(selectedHosts)
     if (!this.interactive) {
-      await catapult.rollback({ hosts: this.host, release: this.release })
+      await catapult.rollback({ hosts: selectedHosts, release: this.release })
       return
     }
 
-    const hosts = await catapult.listReleases({ hosts: this.host })
+    const hosts = await catapult.listReleases({ hosts: selectedHosts })
     for (const { name, current, releases } of hosts) {
       if (!releases.some((release) => release !== current)) {
         throw new Error(`[${name}] No alternative release available`)

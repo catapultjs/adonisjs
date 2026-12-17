@@ -2,7 +2,7 @@
 name: catapultjs-adonisjs
 description: Configure and maintain AdonisJS 7 deployments with @catapultjs/adonisjs. Use for config/deploy.ts, the start/deploy.ts command loader and registerTasks hook, and Ace deploy commands for setup, deployment, inspection, and rollback.
 metadata:
-  version: '2026-12-09.3'
+  version: '2026-12-17.1'
 ---
 
 # Catapult for AdonisJS
@@ -38,6 +38,6 @@ Export a typed `RegisterTasks` callback from `start/deploy.ts` alongside the com
 
 Run `node ace list` to verify registration and `node ace deploy:list:tasks` to discover registered tasks. Use `--json` for machine-readable pipeline, task, and release listings.
 
-For a new target, `node ace deploy:setup --host <name>` prepares the deployment directories before provisioning shared files. `node ace deploy:deploy --setup --host <name>` initializes the target and immediately deploys. Pass `--host` explicitly when targeting a subset, repeating it for multiple targets. Most mutating deployment commands default to all hosts. Status and remote run prompt when several hosts are configured and none is specified. `deploy:ssh` selects one host.
+For a new target, `node ace deploy:setup --host <name>` prepares the deployment directories before provisioning shared files. `node ace deploy:deploy --setup --host <name>` initializes the target and immediately deploys. Deploy, setup, rollback, status, task, run, and the interactive release listing prompt for hosts when several are configured and you omit `--host`. For automation, pass `--host` once per target. The JSON release listing targets all configured hosts by default. `deploy:ssh` selects one host.
 
 Use `deploy:list:releases` before selecting a specific rollback release. `deploy:rollback` switches the application release. Database schema changes need their own rollback procedure.

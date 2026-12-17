@@ -5,7 +5,10 @@ export default class Setup extends DeployCommand {
   static description = 'Initialize the selected deployment hosts'
 
   async run() {
-    const catapult = await this.catapult(this.host)
-    await catapult.setup({ hosts: this.host })
+    const hosts = await this.selectHostNames()
+    if (!hosts) return
+
+    const catapult = await this.catapult(hosts)
+    await catapult.setup({ hosts })
   }
 }

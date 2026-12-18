@@ -15,7 +15,7 @@ This reference covers the package's `DeployConfig` and the built-in recipes in `
 | `repository` | `string` | Git origin by default. Overrides the repository URL used by Git delivery. |
 | `packageManager` | `'npm'`, `'pnpm'`, `'yarn'`, or `'bun'` | Detected from the project when omitted. |
 | `hooks` | `Hooks` | Optional async deployment lifecycle callbacks. |
-| `verbose` | `0`, `1`, `2`, or `3` | `2` by default. Levels are silent, normal, trace, and debug. |
+| `verbose` | `0`, `1`, `2`, or `3` | Levels are silent, normal, trace, and debug. Defaults to `2`, or `3` for `deploy:task`. |
 
 Use `start/deploy.ts` and its `registerTasks` callback for recipe imports, custom tasks, ordering with `before` and `after`, or replacing the pipeline with `pipeline`. The standalone Catapult JSON config fields for these operations are outside the Ace config API.
 
@@ -26,7 +26,7 @@ Use `start/deploy.ts` and its `registerTasks` callback for recipe imports, custo
 | `name` | `string` | Required, non-empty and unique. Used by `--host`. |
 | `ssh` | `string` or `{ user: string; host: string; port?: number; identityFile?: string }` | Required. A string identifies an SSH target such as `deploy@example.com` or an SSH config alias. Use the object for an explicit port or identity path. |
 | `deployPath` | `string` | Required. Absolute path on the remote host. |
-| `branch` | `string` or `{ name: string; ask: boolean }` | Required for Git delivery. Prefer a string for Ace. Catapult's standalone CLI handles the `ask` prompt, while the Ace command passes the configured branch directly. |
+| `branch` | `string` or `{ name: string; ask: boolean }` | Required for Git delivery. With `ask: true`, Ace prompts for the branch on each selected host and defaults to `name`. Pass `--branch <name>` (`-b`) to deploy the same branch to all selected hosts and skip these prompts for that run. |
 | `healthcheck` | `{ url?: string; retries?: number; delayMs?: number }` | HTTP check after publication when a URL is configured. `retries` counts total attempts and defaults to `1`. `delayMs` defaults to `3000`. |
 | `bin` | `Record<string, string>` | Per-host executable overrides for tasks that resolve commands through Catapult, for example `{ node: '/opt/node/bin/node' }`. |
 | `multiplexing` | `boolean` | Controls SSH connection reuse. Catapult detects the default when omitted. |

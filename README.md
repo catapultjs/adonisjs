@@ -69,7 +69,7 @@ export default {
 | Mode | Deployment |
 | --- | --- |
 | `rsync` | Syncs the local source and runs the AdonisJS build on each host. Requires rsync locally and remotely. The default excludes `.git`, `.env`, `.env.*`, and `node_modules`. A custom `rsync_excludes` replaces that list. |
-| `git` | Fetches the repository and builds on each host. Set `branch` as a string on each host and optionally set the top-level `repository` to override the local Git origin. |
+| `git` | Fetches the repository and builds on each host. Set `branch` on each host and optionally set the top-level `repository` to override the local Git origin. Use `branch: { name: 'main', ask: true }` to prompt for that host's branch before deploying, with `main` as the default. |
 | `upload` | Builds the AdonisJS app and installs its production dependencies in a build container by default, then transfers the prepared release over SSH. |
 | `compose` | Uses the project's Compose manifest and container image. Configure Catapult's Compose options in `store`, such as `container_image`, `compose_files`, and `compose_migrate`. |
 
@@ -152,12 +152,12 @@ node ace deploy:rollback -i --host web-1
 node ace deploy:rollback --host web-1 --release <release>
 ```
 
-- **Deploy** runs the selected mode's deployment pipeline. Use `--setup` the first time you deploy to a host or path.
+- **Deploy** runs the selected mode's deployment pipeline. Use `--setup` the first time you deploy to a host or path. For Git delivery, `node ace deploy --host web-1 --branch develop` sets the branch for this run and skips the branch prompt. The short form is `-b`.
 - **Status** reports the active release, initialization, available runtime versions, revision, health and lock information, and service status. If an SSH check fails, Ace still displays the other selected hosts and exits with an error.
 - **Rollback** restores the previous release by default. Use `--interactive` (`-i`) to select a release per host, or `--release` to specify one directly. The interactive list marks the current release and disables it. Database migrations must be managed separately.
 
 - **Setup** initializes the selected deployment directories. Use `node ace deploy:setup --host web-1` to prepare a host and populate its shared environment before deployment.
-- **Pipeline and tasks** inspect the configured pipeline or list registered tasks with descriptions. `deploy:task <name>` runs a task against the active release on the selected hosts.
+- **Pipeline and tasks** inspect the configured pipeline or list registered tasks with descriptions. `deploy:task <name>` runs a task against the active release on the selected hosts and uses the configured `verbose` level for Catapult logs. It defaults to debug when `verbose` is omitted.
 - **Releases** lists available releases per host and marks the active one.
 - **SSH** opens an interactive shell inside one host's deployment directory. Pass `--host` to select it directly. With several hosts and no flag, Ace prompts for a choice.
 - **Run** executes a shell command over SSH in the remote session's default directory. The command streams output and stops at the first SSH or remote command failure.

@@ -46,7 +46,10 @@ export abstract class DeploymentCommand extends BaseCommand {
     return hosts.filter(({ name }) => selected.includes(name))
   }
 
-  protected async catapult(hosts?: string[], options?: Pick<DeployConfig, 'verbose'>) {
+  protected async catapult(
+    hosts?: string[],
+    options?: Partial<Pick<DeployConfig, 'verbose' | 'hosts'>>
+  ) {
     const config = { ...this.deployConfig(), ...options }
     const startFile = this.app.startPath('deploy.js')
     let registerTasks: RegisterTasks | undefined

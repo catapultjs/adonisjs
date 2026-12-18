@@ -14,7 +14,8 @@ export default class Task extends DeployCommand {
     const hosts = await this.selectHostNames()
     if (!hosts) return
 
-    const catapult = await this.catapult(hosts, { verbose: Verbose.DEBUG })
+    const verbose = this.deployConfig().verbose ?? Verbose.DEBUG
+    const catapult = await this.catapult(hosts, { verbose })
     for (const { host, output } of await catapult.task(this.taskName, { hosts })) {
       this.logger.success(`${host} - ${this.taskName}`)
       if (output) this.logger.log(output)

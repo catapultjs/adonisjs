@@ -2,7 +2,7 @@
 name: catapultjs-adonisjs
 description: Configure and maintain AdonisJS 7 deployments with @catapultjs/adonisjs. Use for config/deploy.ts, the start/deploy.ts command loader and registerTasks hook, and Ace deploy commands for setup, deployment, inspection, and rollback.
 metadata:
-  version: '2026-12-17.1'
+  version: '2026-12-18.2'
 ---
 
 # Catapult for AdonisJS
